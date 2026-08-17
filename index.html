@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 5 — Engineering Research &amp; Technical Defense | Engineers Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#121011;
+    --ink-2:#0c0a0a;
+    --panel:#1c1815;
+    --panel-2:#241f1a;
+    --panel-line: rgba(198,161,91,0.22);
+    --parchment:#ece2cb;
+    --parchment-dim:#b5aa8d;
+    --parchment-faint:#8a7f68;
+    --brass:#c6a15b;
+    --brass-bright:#e3c17e;
+    --verdigris:#5c8b7e;
+    --verdigris-bright:#7fb0a2;
+    --oxblood:#9a4444;
+    --oxblood-bright:#c15c5c;
+    --shadow: 0 20px 50px rgba(0,0,0,0.45);
+    --radius: 2px;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top, rgba(198,161,91,0.06), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(198,161,91,0.035) 0px, rgba(198,161,91,0.035) 1px, transparent 1px, transparent 64px),
+      repeating-linear-gradient(90deg, rgba(198,161,91,0.035) 0px, rgba(198,161,91,0.035) 1px, transparent 1px, transparent 64px),
+      var(--ink);
+    color: var(--parchment);
+    font-family: var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection{ background: var(--brass); color: var(--ink); }
+
+  a{ color: var(--brass-bright); }
+  a:focus-visible, button:focus-visible, summary:focus-visible, label:focus-visible, input:focus-visible{
+    outline: 2px solid var(--brass-bright);
+    outline-offset: 3px;
+  }
+
+  h1,h2,h3,h4{
+    font-family: var(--font-display);
+    font-weight:600;
+    color: var(--parchment);
+    margin:0;
+  }
+
+  .wrap{ max-width: 1080px; margin:0 auto; padding: 0 28px; }
+  section{ padding: 96px 0; border-bottom: 1px solid var(--panel-line); }
+  section:last-of-type{ border-bottom:none; }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 22px; height:1px; background: var(--brass);
+  }
+
+  .stamp{
+    display:inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    transform: rotate(-3deg);
+    opacity: 0.9;
+  }
+  .stamp.brass{ color: var(--brass-bright); }
+  .stamp.oxblood{ color: var(--oxblood-bright); }
+  .stamp.verdigris{ color: var(--verdigris-bright); }
+
+  .bracketed{ position:relative; }
+  .bracketed::before, .bracketed::after{
+    content:"";
+    position:absolute;
+    width:16px; height:16px;
+    border-color: var(--brass);
+    opacity:0.55;
+  }
+  .bracketed::before{ top:-1px; left:-1px; border-top:1.5px solid; border-left:1.5px solid; }
+  .bracketed::after{ bottom:-1px; right:-1px; border-bottom:1.5px solid; border-right:1.5px solid; }
+
+  /* ---------- NAV ---------- */
+  .masthead{
+    position: sticky; top:0; z-index:50;
+    background: rgba(18,16,17,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--panel-line);
+  }
+  .masthead-inner{
+    max-width:1080px; margin:0 auto; padding: 14px 28px;
+    display:flex; align-items:center; justify-content:space-between; gap: 20px;
+  }
+  .wordmark{
+    font-family: var(--font-mono); font-size:13px; letter-spacing:0.1em;
+    color: var(--parchment-dim); text-transform:uppercase; white-space:nowrap;
+  }
+  .wordmark strong{ color: var(--brass-bright); }
+  .tabs{
+    display:flex; gap: 2px; overflow-x:auto; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tabs a{
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing:0.04em;
+    color: var(--parchment-dim);
+    text-decoration:none;
+    white-space:nowrap;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-bottom:none;
+    border-radius: 4px 4px 0 0;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .tabs a:hover{ color: var(--brass-bright); border-color: var(--panel-line); background: var(--panel); }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding: 88px 0 70px; border-bottom: 1px solid var(--panel-line); }
+  .hero-top{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:18px; margin-bottom:38px; }
+  .hero h1{
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    max-width: 14ch;
+  }
+  .hero h1 em{ font-style: italic; color: var(--brass-bright); font-weight:500; }
+  .hero-sub{
+    margin-top: 24px;
+    max-width: 62ch;
+    font-size: 1.08rem;
+    color: var(--parchment-dim);
+  }
+  .hero-sub strong{ color: var(--parchment); font-weight:600; }
+
+  .case-meta{
+    margin-top: 44px;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--panel-line);
+  }
+  .case-meta div{
+    padding: 16px 18px;
+    border-right: 1px solid var(--panel-line);
+  }
+  .case-meta div:last-child{ border-right:none; }
+  .case-meta .k{ font-family: var(--font-mono); font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color: var(--parchment-faint); }
+  .case-meta .v{ font-family: var(--font-mono); font-size: 14px; color: var(--brass-bright); margin-top:6px; }
+  @media (max-width: 720px){ .case-meta{ grid-template-columns: repeat(2, 1fr); } .case-meta div:nth-child(2){ border-right:none; } }
+
+  /* ---------- TIMELINE ---------- */
+  .weekline{ padding: 52px 0 88px; }
+  .weekline-track{ display:flex; gap:0; overflow-x:auto; padding-bottom: 4px; }
+  .weekstep{
+    flex: 1 0 200px;
+    padding: 20px 22px 22px;
+    border-left: 1px solid var(--panel-line);
+    position: relative;
+  }
+  .weekstep:first-child{ border-left:none; }
+  .weekstep .wk{ font-family: var(--font-mono); font-size:11px; color: var(--parchment-faint); letter-spacing:0.1em; }
+  .weekstep p{ margin: 10px 0 0; font-size: 0.95rem; color: var(--parchment-dim); }
+  .weekstep.current{ background: var(--panel); }
+  .weekstep.current .wk{ color: var(--brass-bright); }
+  .weekstep.current p{ color: var(--parchment); font-weight:500; }
+  .weekstep.current::before{
+    content:"●"; position:absolute; top:20px; right:20px; color: var(--verdigris-bright); font-size:8px;
+  }
+
+  /* ---------- SECTION HEADINGS ---------- */
+  .section-head{ margin-bottom: 44px; max-width: 68ch; }
+  .section-head h2{ font-size: clamp(1.8rem, 3.4vw, 2.5rem); }
+  .section-head p{ margin-top:14px; color: var(--parchment-dim); font-size:1.02rem; }
+
+  /* ---------- MISSION ---------- */
+  .mission-grid{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items:start; }
+  @media (max-width: 860px){ .mission-grid{ grid-template-columns: 1fr; } }
+  .mission-body p{ color: var(--parchment-dim); margin: 0 0 16px; }
+  .mission-body strong{ color: var(--parchment); }
+  .pull{
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--parchment);
+    border-left: 2px solid var(--brass);
+    padding: 4px 0 4px 22px;
+    margin: 26px 0;
+  }
+  .four-questions{
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    padding: 26px 26px 10px;
+  }
+  .four-questions .stamp{ margin-bottom:18px; }
+  .four-questions ol{ margin:0; padding: 0 0 16px 20px; }
+  .four-questions li{ margin-bottom: 16px; color: var(--parchment-dim); font-size: 0.98rem; }
+  .four-questions li::marker{ font-family: var(--font-mono); color: var(--brass); }
+
+  /* ---------- RESEARCH AREAS (folders) ---------- */
+  .folders{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 780px){ .folders{ grid-template-columns: 1fr; } }
+  details.folder{
+    border: 1px solid var(--panel-line);
+    background: var(--panel);
+  }
+  details.folder summary{
+    list-style:none;
+    cursor:pointer;
+    padding: 18px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--parchment);
+    position:relative;
+  }
+  details.folder summary::-webkit-details-marker{ display:none; }
+  details.folder summary .idx{ font-family: var(--font-mono); font-size:11px; color: var(--brass); letter-spacing:0.1em; display:block; margin-bottom:4px; }
+  details.folder summary .plus{
+    font-family: var(--font-mono); color: var(--brass-bright); font-size: 18px; transition: transform 0.2s ease; flex-shrink:0;
+  }
+  details.folder[open] summary .plus{ transform: rotate(45deg); }
+  details.folder .folder-body{ padding: 0 20px 22px; }
+  details.folder .folder-body ul{ margin:0; padding-left: 18px; columns: 2; column-gap: 24px; }
+  @media (max-width: 480px){ details.folder .folder-body ul{ columns:1; } }
+  details.folder .folder-body li{ color: var(--parchment-dim); font-size: 0.92rem; margin-bottom: 8px; break-inside: avoid; }
+  details.folder[open]{ border-color: var(--brass); }
+
+  /* ---------- QUESTIONS ---------- */
+  .qlist{ display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 2px; background: var(--panel-line); border: 1px solid var(--panel-line); }
+  .qlist div{ background: var(--ink); padding: 22px 22px; display:flex; gap:16px; }
+  .qlist .num{ font-family: var(--font-mono); color: var(--brass); font-size: 1rem; flex-shrink:0; }
+  .qlist p{ margin:0; color: var(--parchment-dim); }
+
+  /* ---------- TECH ELEMENTS ---------- */
+  .elements{ display:grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+  @media (max-width: 860px){ .elements{ grid-template-columns: 1fr; } }
+  .elem-card{ border: 1px solid var(--panel-line); padding: 24px; background: var(--panel); }
+  .elem-card h3{ font-size: 1.15rem; margin-bottom: 12px; }
+  .elem-card h3 .n{ font-family: var(--font-mono); color: var(--brass); font-size:0.8rem; display:block; margin-bottom:6px; }
+  .elem-card ul{ margin: 0; padding-left: 18px; color: var(--parchment-dim); font-size: 0.94rem; }
+  .elem-card li{ margin-bottom:6px; }
+  .elem-card p{ color: var(--parchment-dim); font-size:0.94rem; margin: 0; }
+
+  .hex-wrap{ border: 1px solid var(--panel-line); background: var(--panel); padding: 30px 24px 34px; }
+  .hex-wrap > .n{ font-family: var(--font-mono); color: var(--brass); font-size: 0.8rem; display:block; margin-bottom: 4px; }
+  .hex-wrap > h3{ font-size: 1.15rem; margin-bottom: 26px; }
+  .radial{
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1 / 0.92;
+    margin: 0 auto;
+  }
+  .radial::before{
+    content:"TRADEOFFS";
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing:0.12em;
+    color: var(--parchment-faint);
+    border: 1px dashed var(--panel-line);
+    border-radius:50%;
+    width: 90px; height:90px;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+  }
+  .radial .node{
+    position:absolute; transform: translate(-50%,-50%);
+    width: 132px; text-align:center;
+  }
+  .radial .node .label{ font-family: var(--font-mono); font-size:12px; color: var(--brass-bright); letter-spacing:0.04em; }
+  .radial .node .desc{ font-size: 11.5px; color: var(--parchment-faint); margin-top:4px; line-height:1.4; }
+  @media (max-width: 520px){ .radial .node{ width: 108px; } .radial .node .desc{ display:none; } }
+
+  /* ---------- DELIVERABLES ---------- */
+  .exhibit{ margin-bottom: 46px; }
+  .exhibit-head{ display:flex; align-items:baseline; gap:16px; margin-bottom: 18px; flex-wrap:wrap; }
+  .exhibit-head .tag{ font-family: var(--font-mono); font-size:12px; color: var(--brass); border:1px solid var(--brass); padding:4px 9px; letter-spacing:0.08em; }
+  .exhibit-head h3{ font-size: 1.4rem; }
+  .exhibit-body{ border: 1px solid var(--panel-line); background: var(--panel); padding: 26px; }
+  .exhibit-cols{ display:grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  @media (max-width: 780px){ .exhibit-cols{ grid-template-columns:1fr; } }
+  .exhibit-cols h4{ font-family: var(--font-mono); font-size: 12px; color: var(--parchment-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; }
+  .exhibit-cols ol, .exhibit-cols ul{ margin:0; padding-left: 18px; color: var(--parchment-dim); font-size: 0.94rem; }
+  .exhibit-cols li{ margin-bottom: 8px; }
+  .toc-list{ counter-reset: toc; }
+  .toc-list li{ counter-increment: toc; list-style:none; position:relative; padding-left: 26px; }
+  .toc-list li::before{ content: counter(toc, decimal-leading-zero); position:absolute; left:0; font-family: var(--font-mono); color: var(--brass); font-size:0.82em; }
+
+  /* Review board flip cards */
+  .board-intro{ color: var(--parchment-dim); font-size:0.95rem; margin: 0 0 22px; max-width:60ch; }
+  .board{ display:grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 16px; perspective: 1200px; }
+  .seat{ display:none; }
+  .seat-label{
+    display:block; height: 190px; cursor:pointer;
+    position:relative;
+  }
+  .seat-inner{
+    position:relative; width:100%; height:100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,.2,.2,1);
+  }
+  .seat:checked + .seat-label .seat-inner{ transform: rotateY(180deg); }
+  .seat-face{
+    position:absolute; inset:0;
+    backface-visibility: hidden;
+    border: 1px solid var(--panel-line);
+    background: var(--panel);
+    padding: 18px;
+    display:flex; flex-direction:column;
+  }
+  .seat-face.front{ justify-content:space-between; }
+  .seat-face.front .no{ font-family: var(--font-mono); color: var(--brass); font-size: 11px; letter-spacing:0.1em; }
+  .seat-face.front .q{ font-family: var(--font-display); font-size: 1.05rem; color: var(--parchment); line-height:1.3; }
+  .seat-face.front .tap{ font-family: var(--font-mono); font-size: 10px; color: var(--parchment-faint); letter-spacing:0.08em; }
+  .seat-face.back{ transform: rotateY(180deg); background: var(--panel-2); border-color: var(--brass); justify-content:center; }
+  .seat-face.back .k{ font-family: var(--font-mono); font-size:10px; color: var(--verdigris-bright); letter-spacing:0.1em; margin-bottom:8px; text-transform:uppercase; }
+  .seat-face.back p{ margin:0; font-size: 0.88rem; color: var(--parchment-dim); }
+  .seat-label:hover .seat-face.front{ border-color: var(--brass); }
+
+  /* ---------- RUBRIC ---------- */
+  .rubric{ border: 1px solid var(--panel-line); background: var(--panel); padding: 30px 28px; }
+  .rrow{ display:grid; grid-template-columns: 190px 1fr 56px; align-items:center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--panel-line); }
+  .rrow:last-child{ border-bottom:none; }
+  .rrow .rname{ font-size: 0.92rem; color: var(--parchment); }
+  .rrow .rtrack{ height: 10px; background: var(--ink); border: 1px solid var(--panel-line); position:relative; }
+  .rrow .rfill{ height:100%; background: linear-gradient(90deg, var(--brass), var(--brass-bright)); }
+  .rrow .rpts{ font-family: var(--font-mono); font-size: 0.85rem; color: var(--brass-bright); text-align:right; }
+  .rubric-total{ display:flex; justify-content:space-between; align-items:center; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--brass); }
+  .rubric-total .lbl{ font-family: var(--font-mono); font-size:11px; letter-spacing:0.1em; color: var(--parchment-faint); text-transform:uppercase; }
+  .rubric-total .val{ font-family: var(--font-display); font-size: 1.6rem; color: var(--brass-bright); }
+  @media (max-width:600px){ .rrow{ grid-template-columns: 110px 1fr 40px; } }
+
+  /* ---------- STANDARDS ---------- */
+  .standards-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  @media (max-width:860px){ .standards-grid{ grid-template-columns:1fr; } }
+  .std-list{ list-style:none; margin:0; padding:0; }
+  .std-list li{ display:flex; gap:12px; padding: 12px 0; border-bottom: 1px solid var(--panel-line); font-size:0.94rem; color: var(--parchment-dim); }
+  .std-list li:last-child{ border-bottom:none; }
+  .std-list li .mk{ color: var(--verdigris-bright); font-family: var(--font-mono); flex-shrink:0; }
+  .sources-list{ margin:0; padding:0; list-style:none; }
+  .sources-list li{ padding: 10px 0; border-bottom: 1px solid var(--panel-line); font-size: 0.9rem; color: var(--parchment-dim); font-family: var(--font-mono); }
+  .sources-list li:last-child{ border-bottom:none; }
+  .sources-list li span{ color: var(--parchment-faint); font-family: var(--font-body); display:block; font-size:0.82rem; margin-top:2px; }
+
+  /* ---------- SAMPLE OUTLINE ---------- */
+  details.outline-item{ border-bottom: 1px solid var(--panel-line); }
+  details.outline-item:first-of-type{ border-top: 1px solid var(--panel-line); }
+  details.outline-item summary{
+    list-style:none; cursor:pointer; padding: 16px 4px; display:flex; align-items:center; gap:16px;
+  }
+  details.outline-item summary::-webkit-details-marker{ display:none; }
+  details.outline-item summary .oi-idx{ font-family: var(--font-mono); color: var(--brass); font-size:12px; width:26px; flex-shrink:0; }
+  details.outline-item summary .oi-title{ font-family: var(--font-display); font-size: 1.05rem; color: var(--parchment); flex:1; }
+  details.outline-item summary .plus{ font-family: var(--font-mono); color: var(--brass-bright); transition: transform .2s ease; }
+  details.outline-item[open] summary .plus{ transform: rotate(45deg); }
+  details.outline-item .oi-body{ padding: 0 4px 20px 42px; color: var(--parchment-dim); font-size: 0.92rem; max-width: 62ch; }
+
+  /* ---------- FINAL ORDERS ---------- */
+  .orders-section{ text-align:center; }
+  .seal-input{ position:absolute; opacity:0; pointer-events:none; }
+  .seal-wrap{ display:flex; justify-content:center; margin: 10px 0 8px; }
+  .seal-label{ cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; gap:14px; }
+  .seal{
+    width: 128px; height:128px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--oxblood-bright), var(--oxblood) 70%);
+    border: 2px solid rgba(0,0,0,0.3);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.5), inset 0 0 0 6px rgba(0,0,0,0.15);
+    transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+  .seal span{ font-family: var(--font-display); font-size:11px; letter-spacing:0.14em; color: rgba(236,226,205,0.85); text-align:center; line-height:1.5; transform: rotate(-8deg); }
+  .seal-hint{ font-family: var(--font-mono); font-size: 11px; letter-spacing:0.1em; color: var(--parchment-faint); text-transform:uppercase; }
+  .seal-input:checked ~ .seal-wrap .seal{ transform: scale(0.001); opacity:0; }
+  .seal-input:checked ~ .seal-wrap{ margin-bottom:0; height:0; overflow:hidden; }
+  .seal-input:checked ~ .seal-hint-wrap{ display:none; }
+
+  .orders-content{
+    max-width: 720px; margin: 0 auto;
+    max-height:0; overflow:hidden; opacity:0;
+    transition: max-height 0.6s ease, opacity 0.6s ease;
+  }
+  .seal-input:checked ~ .orders-content{ max-height: 1400px; opacity:1; margin-top: 20px; }
+  .orders-inner{ border: 1px solid var(--brass); background: var(--panel); padding: 40px 34px; text-align:left; }
+  .orders-inner .stamp{ margin-bottom: 20px; }
+  .orders-inner h3{ font-size: 1.6rem; margin-bottom: 16px; text-align:left; }
+  .orders-inner p{ color: var(--parchment-dim); margin: 0 0 16px; }
+  .orders-must{ margin-top: 24px; padding-top: 22px; border-top: 1px dashed var(--panel-line); }
+  .orders-must .k{ font-family: var(--font-mono); font-size:11px; letter-spacing:0.1em; color: var(--brass); text-transform:uppercase; display:block; margin-bottom:12px; }
+  .orders-must ul{ margin:0; padding:0; list-style:none; display:grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  @media (max-width:560px){ .orders-must ul{ grid-template-columns:1fr; } }
+  .orders-must li{ font-size:0.9rem; color: var(--parchment-dim); display:flex; gap:8px; }
+  .orders-must li::before{ content:"›"; color: var(--verdigris-bright); }
+
+  /* ---------- CHECKLIST ---------- */
+  .check-groups{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width:900px){ .check-groups{ grid-template-columns:1fr; } }
+  .check-card{ border: 1px solid var(--panel-line); background: var(--panel); padding: 22px; display:flex; flex-direction:column; }
+  .check-card h4{ font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 4px; }
+  .check-card .sub{ font-family: var(--font-mono); font-size:10.5px; color: var(--parchment-faint); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:18px; }
+  .check-card ul{ list-style:none; margin:0 0 18px; padding:0; flex:1; }
+  .check-card li{ margin-bottom: 12px; }
+  .check-card label{ display:flex; gap:10px; align-items:flex-start; font-size: 0.9rem; color: var(--parchment-dim); cursor:pointer; }
+  .check-card input[type="checkbox"]{ margin-top:3px; accent-color: var(--brass); width:15px; height:15px; flex-shrink:0; }
+  .check-card input[type="checkbox"]:checked ~ span{ color: var(--parchment); text-decoration: line-through; text-decoration-color: var(--brass); }
+  .progress-track{ height:6px; background: var(--ink); border:1px solid var(--panel-line); margin-bottom:10px; }
+  .progress-fill{ height:100%; width:0%; background: var(--brass-bright); transition: width 0.3s ease; }
+  .check-status{ font-family: var(--font-mono); font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color: var(--parchment-faint); text-align:right; }
+  .check-status.ready{ color: var(--verdigris-bright); }
+
+  .overall-status{ margin-top: 34px; display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; }
+  .overall-status .stamp{ font-size:13px; padding:8px 16px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding: 60px 0 50px; }
+  .footer-grid{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px; }
+  footer .fmark{ font-family: var(--font-mono); font-size:12px; color: var(--parchment-faint); letter-spacing:0.05em; }
+  footer .fmark strong{ color: var(--brass-bright); }
+  footer .fnote{ font-size: 0.82rem; color: var(--parchment-faint); max-width: 42ch; }
+
+  .container-note{ font-family: var(--font-mono); font-size: 12px; color: var(--parchment-faint); }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="wordmark"><strong>Engineers Hub</strong> · Case File 05</div>
+    <nav class="tabs">
+      <a href="#areas">Research Areas</a>
+      <a href="#questions">7 Questions</a>
+      <a href="#elements">Requirements</a>
+      <a href="#deliverables">Deliverables</a>
+      <a href="#rubric">Rubric</a>
+      <a href="#standards">Standards</a>
+      <a href="#outline">Sample Case</a>
+      <a href="#orders">Final Orders</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <span class="stamp brass">Case File No. 05</span>
+      <span class="stamp oxblood">Classification: Engineering Judgment Required</span>
+    </div>
+    <h1>The learning phase<br>is <em>over.</em></h1>
+    <p class="hero-sub">Weeks one through four gave you the vocabulary of electrical engineering — charge, components, circuits, infrastructure. Week 5 asks you to <strong>use it</strong>. Choose one real technology. Investigate it the way an engineer would. Then sit in front of a review board and defend what you found.</p>
+
+    <div class="case-meta">
+      <div><div class="k">Phase</div><div class="v">Electrical Engineering</div></div>
+      <div><div class="k">Focus</div><div class="v">Independent Research</div></div>
+      <div><div class="k">Deliverables</div><div class="v">Paper · Poster · Defense</div></div>
+      <div><div class="k">Points at Stake</div><div class="v">100</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="weekline">
+  <div class="wrap">
+    <div class="weekline-track">
+      <div class="weekstep"><span class="wk">Week 01</span><p>What is electricity?</p></div>
+      <div class="weekstep"><span class="wk">Week 02</span><p>What tools do engineers use to control it?</p></div>
+      <div class="weekstep"><span class="wk">Week 03</span><p>How do circuits behave?</p></div>
+      <div class="weekstep"><span class="wk">Week 04</span><p>How does civilization depend on electrical systems?</p></div>
+      <div class="weekstep current"><span class="wk">Week 05</span><p>What kind of engineer are you going to become?</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="areas">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Choose One</div>
+      <h2>Approved Research Areas</h2>
+      <p>Five case categories. Open a folder, pick one topic from inside it, and that becomes your case for the rest of Week 5.</p>
+    </div>
+    <div class="folders">
+      <details class="folder">
+        <summary><span><span class="idx">Category 01</span>Power Engineering</span><span class="plus">+</span></summary>
+        <div class="folder-body">
+          <ul>
+            <li>Smart Grids</li>
+            <li>HVDC Transmission</li>
+            <li>Microgrids</li>
+            <li>Nuclear Power Systems</li>
+            <li>Renewable Energy Integration</li>
+            <li>Grid Energy Storage</li>
+          </ul>
+        </div>
+      </details>
+      <details class="folder">
+        <summary><span><span class="idx">Category 02</span>Electronics &amp; Semiconductors</span><span class="plus">+</span></summary>
+        <div class="folder-body">
+          <ul>
+            <li>Semiconductor Manufacturing</li>
+            <li>Silicon vs Gallium Nitride (GaN)</li>
+            <li>Silicon Carbide (SiC) Devices</li>
+            <li>Power Electronics</li>
+            <li>Chip Fabrication</li>
+            <li>Future of Moore's Law</li>
+          </ul>
+        </div>
+      </details>
+      <details class="folder">
+        <summary><span><span class="idx">Category 03</span>Transportation</span><span class="plus">+</span></summary>
+        <div class="folder-body">
+          <ul>
+            <li>Electric Vehicles</li>
+            <li>Electric Aircraft</li>
+            <li>High-Speed Rail Electrical Systems</li>
+            <li>Battery Swapping Systems</li>
+            <li>EV Charging Networks</li>
+          </ul>
+        </div>
+      </details>
+      <details class="folder">
+        <summary><span><span class="idx">Category 04</span>AI &amp; Computing</span><span class="plus">+</span></summary>
+        <div class="folder-body">
+          <ul>
+            <li>AI Data Centers</li>
+            <li>GPU Architecture</li>
+            <li>Neuromorphic Computing</li>
+            <li>Quantum Computing Hardware</li>
+            <li>Edge Computing Infrastructure</li>
+          </ul>
+        </div>
+      </details>
+      <details class="folder">
+        <summary><span><span class="idx">Category 05</span>Emerging Technologies</span><span class="plus">+</span></summary>
+        <div class="folder-body">
+          <ul>
+            <li>Wireless Power Transfer</li>
+            <li>Fusion Reactor Electrical Systems</li>
+            <li>Solid-State Batteries</li>
+            <li>Space-Based Solar Power</li>
+            <li>Superconductors</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Every Investigation Must Answer</div>
+      <h2>The Seven Questions</h2>
+      <p>Whatever topic you pick, your paper has to answer all seven of these directly. Not implied — answered.</p>
+    </div>
+    <div class="qlist">
+      <div><span class="num">01</span><p>What problem does this technology solve?</p></div>
+      <div><span class="num">02</span><p>How does this technology work?</p></div>
+      <div><span class="num">03</span><p>What are the major components or subsystems?</p></div>
+      <div><span class="num">04</span><p>What are the biggest engineering challenges?</p></div>
+      <div><span class="num">05</span><p>What are the limitations of this technology?</p></div>
+      <div><span class="num">06</span><p>How could this technology evolve over the next 20 years?</p></div>
+      <div><span class="num">07</span><p>What would you improve if you were the lead engineer?</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="elements">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Non-Negotiable</div>
+      <h2>Required Technical Elements</h2>
+      <p>Three elements have to appear in every submission, regardless of topic.</p>
+    </div>
+    <div class="elements">
+      <div class="elem-card">
+        <h3><span class="n">Element 01</span>Engineering Diagram</h3>
+        <p style="margin-bottom:10px;">At least one. It has to show structure, not decorate the page. Acceptable forms:</p>
+        <ul>
+          <li>Block diagram</li>
+          <li>System architecture diagram</li>
+          <li>Energy flow diagram</li>
+          <li>Process diagram</li>
+          <li>Circuit-level diagram</li>
+        </ul>
+      </div>
+      <div class="elem-card">
+        <h3><span class="n">Element 03</span>Future Recommendation</h3>
+        <p>Propose one serious improvement — not a wish, an engineering position. If you were handed the lead engineer role tomorrow, what would you change, and why is that change worth the cost and risk of making it?</p>
+      </div>
+    </div>
+    <div class="hex-wrap bracketed">
+      <span class="n">Element 02</span>
+      <h3>Tradeoff Analysis — Six Axes</h3>
+      <div class="radial">
+        <div class="node" style="left:50%; top:8%;"><div class="label">Cost</div><div class="desc">What does adopting it actually cost, and who pays?</div></div>
+        <div class="node" style="left:86%; top:29%;"><div class="label">Efficiency</div><div class="desc">How much is lost between input and useful output?</div></div>
+        <div class="node" style="left:86%; top:71%;"><div class="label">Reliability</div><div class="desc">How does it fail, and how often?</div></div>
+        <div class="node" style="left:50%; top:92%;"><div class="label">Complexity</div><div class="desc">How hard is it to build, operate, and maintain?</div></div>
+        <div class="node" style="left:14%; top:71%;"><div class="label">Environmental Impact</div><div class="desc">What does it consume, emit, or displace?</div></div>
+        <div class="node" style="left:14%; top:29%;"><div class="label">Scalability</div><div class="desc">Does it still work at 10x or 100x the scale?</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="deliverables">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Submit Three</div>
+      <h2>Deliverables</h2>
+    </div>
+
+    <div class="exhibit">
+      <div class="exhibit-head"><span class="tag">Exhibit A</span><h3>Technical Research Paper</h3></div>
+      <div class="exhibit-body">
+        <div class="exhibit-cols">
+          <div>
+            <h4>Requirements</h4>
+            <ul>
+              <li>5–10 pages, professionally formatted</li>
+              <li>At least one engineering diagram</li>
+              <li>At least three credible references</li>
+              <li>Figures, tables, or visuals encouraged</li>
+              <li>Clear technical explanation — no shallow copy-paste content</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Required Sections</h4>
+            <ol class="toc-list">
+              <li>Introduction</li>
+              <li>Engineering Background</li>
+              <li>Working Principle</li>
+              <li>Major Components or Subsystems</li>
+              <li>Engineering Challenges</li>
+              <li>Limitations</li>
+              <li>Tradeoff Analysis</li>
+              <li>Future Developments</li>
+              <li>Engineering Recommendation</li>
+              <li>References</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exhibit">
+      <div class="exhibit-head"><span class="tag">Exhibit B</span><h3>Engineering Poster</h3></div>
+      <div class="exhibit-body">
+        <h4 style="font-family:var(--font-mono); font-size:12px; color:var(--parchment-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">One page. Must include:</h4>
+        <ul style="columns:2; column-gap:24px; margin:0; padding-left:18px; color:var(--parchment-dim); font-size:0.94rem;">
+          <li style="margin-bottom:8px;">Research title</li>
+          <li style="margin-bottom:8px;">Main problem addressed</li>
+          <li style="margin-bottom:8px;">How the technology works</li>
+          <li style="margin-bottom:8px;">Key components</li>
+          <li style="margin-bottom:8px;">Engineering diagram</li>
+          <li style="margin-bottom:8px;">Main challenges</li>
+          <li style="margin-bottom:8px;">Future recommendation</li>
+          <li style="margin-bottom:8px;">Key references</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exhibit">
+      <div class="exhibit-head"><span class="tag">Exhibit C</span><h3>Technical Defense</h3></div>
+      <p class="board-intro">You'll sit in front of a review board and defend the case you built. Tap a seat to see the kind of follow-up it's really testing for.</p>
+      <div class="board">
+
+        <input type="checkbox" id="seat1" class="seat">
+        <label for="seat1" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 01</span><span class="q">Why did you choose this technology?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Whether your interest is genuine or the topic was convenient. Have a real reason ready.</p></div>
+        </div></label>
+
+        <input type="checkbox" id="seat2" class="seat">
+        <label for="seat2" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 02</span><span class="q">What is the biggest engineering challenge in this technology?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Depth. A vague answer here means the research stayed surface-level.</p></div>
+        </div></label>
+
+        <input type="checkbox" id="seat3" class="seat">
+        <label for="seat3" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 03</span><span class="q">What is one common misconception about this technology?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Whether you understand it well enough to correct someone else, not just repeat sources.</p></div>
+        </div></label>
+
+        <input type="checkbox" id="seat4" class="seat">
+        <label for="seat4" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 04</span><span class="q">If you had $10 billion to improve this technology, what would you do?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Whether you can prioritize. Naming everything at once is the wrong answer.</p></div>
+        </div></label>
+
+        <input type="checkbox" id="seat5" class="seat">
+        <label for="seat5" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 05</span><span class="q">Why should society invest in this technology?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Whether you can zoom out from the circuit diagram to the actual stakes.</p></div>
+        </div></label>
+
+        <input type="checkbox" id="seat6" class="seat">
+        <label for="seat6" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 06</span><span class="q">What tradeoff would you accept to improve performance?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Whether your tradeoff analysis was real or just a checklist you filled in.</p></div>
+        </div></label>
+
+        <input type="checkbox" id="seat7" class="seat">
+        <label for="seat7" class="seat-label"><div class="seat-inner">
+          <div class="seat-face front"><span class="no">Question 07</span><span class="q">What failure mode would worry you the most?</span><span class="tap">Tap to flip</span></div>
+          <div class="seat-face back"><span class="k">Tests</span><p>Whether you've thought about how this technology breaks, not just how it works.</p></div>
+        </div></label>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rubric">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">100 Points</div>
+      <h2>Evaluation Rubric</h2>
+    </div>
+    <div class="rubric bracketed">
+      <div class="rrow"><div class="rname">Technical Accuracy</div><div class="rtrack"><div class="rfill" style="width:100%;"></div></div><div class="rpts">25</div></div>
+      <div class="rrow"><div class="rname">Depth of Research</div><div class="rtrack"><div class="rfill" style="width:80%;"></div></div><div class="rpts">20</div></div>
+      <div class="rrow"><div class="rname">Engineering Understanding</div><div class="rtrack"><div class="rfill" style="width:80%;"></div></div><div class="rpts">20</div></div>
+      <div class="rrow"><div class="rname">Tradeoff Analysis</div><div class="rtrack"><div class="rfill" style="width:60%;"></div></div><div class="rpts">15</div></div>
+      <div class="rrow"><div class="rname">Diagrams &amp; Visuals</div><div class="rtrack"><div class="rfill" style="width:40%;"></div></div><div class="rpts">10</div></div>
+      <div class="rrow"><div class="rname">Technical Defense</div><div class="rtrack"><div class="rfill" style="width:40%;"></div></div><div class="rpts">10</div></div>
+      <div class="rubric-total"><span class="lbl">Total available</span><span class="val">100 pts</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="standards">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">How This Gets Graded</div>
+      <h2>Research Standards</h2>
+    </div>
+    <div class="standards-grid">
+      <div>
+        <h4 style="font-family:var(--font-mono); font-size:12px; color:var(--parchment-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">Non-negotiables</h4>
+        <ul class="std-list">
+          <li><span class="mk">›</span>Use credible sources, not the first search result.</li>
+          <li><span class="mk">›</span>Avoid unsupported claims — if you can't back it, cut it.</li>
+          <li><span class="mk">›</span>Explain technical concepts in your own words.</li>
+          <li><span class="mk">›</span>Include references for facts, diagrams, and data.</li>
+          <li><span class="mk">›</span>Never submit AI-generated explanations you don't understand — you will be asked to defend every line.</li>
+          <li><span class="mk">›</span>Be prepared to answer questions about every part of your work.</li>
+        </ul>
+      </div>
+      <div>
+        <h4 style="font-family:var(--font-mono); font-size:12px; color:var(--parchment-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">Suggested references</h4>
+        <ul class="sources-list">
+          <li>IEEE Xplore Digital Library<span>Peer-reviewed papers and standards</span></li>
+          <li>MIT OpenCourseWare — EECS<span>Free university-level course material</span></li>
+          <li>The Art of Electronics — Horowitz &amp; Hill<span>Foundational electronics textbook</span></li>
+          <li>Electrical Engineering: Principles &amp; Applications — Hambley<span>Core EE textbook</span></li>
+          <li>U.S. Department of Energy Reports<span>Government energy data and policy</span></li>
+          <li>International Energy Agency (IEA) Publications<span>Global energy statistics and outlooks</span></li>
+          <li>IEEE Transactions on Power Systems / IEEE Spectrum<span>Academic and industry journals</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="outline">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Worked Example</div>
+      <h2>Sample Case: Smart Grids</h2>
+      <p>Not your assigned topic — a reference case, so you can see what depth actually looks like section by section. Open each one.</p>
+    </div>
+
+    <details class="outline-item">
+      <summary><span class="oi-idx">01</span><span class="oi-title">Introduction</span><span class="plus">+</span></summary>
+      <div class="oi-body">Traditional power grids were built for one-directional power flow and predictable demand. Modern grids face distributed generation, electric vehicles, and real-time load swings — this section makes the case for why that gap matters.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">02</span><span class="oi-title">Engineering Background</span><span class="plus">+</span></summary>
+      <div class="oi-body">The history of grid development, plus the key concepts a reader needs before anything else makes sense: demand response and distributed generation.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">03</span><span class="oi-title">Working Principle</span><span class="plus">+</span></summary>
+      <div class="oi-body">How smart meters, sensors, and communication systems turn a one-way grid into a two-way information network.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">04</span><span class="oi-title">Major Components</span><span class="plus">+</span></summary>
+      <div class="oi-body">Smart meters, substation automation, phasor measurement units (PMUs), and SCADA systems — the actual hardware and software stack.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">05</span><span class="oi-title">Engineering Challenges</span><span class="plus">+</span></summary>
+      <div class="oi-body">Cybersecurity risk, interoperability between vendors, data management at scale, and integrating decades-old legacy infrastructure.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">06</span><span class="oi-title">Limitations</span><span class="plus">+</span></summary>
+      <div class="oi-body">High implementation cost, privacy concerns around granular usage data, and the sheer complexity of real-time control at grid scale.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">07</span><span class="oi-title">Tradeoff Analysis</span><span class="plus">+</span></summary>
+      <div class="oi-body">Cost versus reliability, automation versus human oversight, and data collection versus privacy — none of these resolve cleanly.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">08</span><span class="oi-title">Future Developments</span><span class="plus">+</span></summary>
+      <div class="oi-body">AI-driven grid optimization, blockchain-based energy trading, and vehicle-to-grid (V2G) integration.</div>
+    </details>
+    <details class="outline-item">
+      <summary><span class="oi-idx">09</span><span class="oi-title">Engineering Recommendation</span><span class="plus">+</span></summary>
+      <div class="oi-body">Prioritize cybersecurity standards before full-scale deployment — one clear, defensible position, not a list of nice-to-haves.</div>
+    </details>
+  </div>
+</section>
+
+<section id="orders" class="orders-section">
+  <div class="wrap">
+    <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
+      <div class="eyebrow" style="justify-content:center;">The Final Engineers Hub Question</div>
+      <h2>Sealed Orders</h2>
+    </div>
+
+    <input type="checkbox" id="seal-toggle" class="seal-input">
+    <div class="seal-wrap">
+      <label for="seal-toggle" class="seal-label">
+        <div class="seal"><span>Eyes Only<br>Chief Electrical<br>Engineer</span></div>
+      </label>
+    </div>
+    <div class="seal-hint-wrap">
+      <span class="seal-hint">Break the seal to read your orders</span>
+    </div>
+
+    <div class="orders-content">
+      <div class="orders-inner bracketed">
+        <span class="stamp oxblood">For Your Eyes Only</span>
+        <h3>You are appointed Chief Electrical Engineer of a newly founded nation.</h3>
+        <p>You have funding to prioritize exactly <strong style="color:var(--parchment);">one</strong> major electrical technology for the next 25 years. Nothing else gets the budget.</p>
+        <p>What would you choose? Why? What sacrifices would you accept, and what benefits would you expect in return?</p>
+        <p style="font-style:italic; color:var(--parchment);">This is not a question about preference. This is a question about engineering judgment.</p>
+        <div class="orders-must">
+          <span class="k">Your answer must discuss</span>
+          <ul>
+            <li>Technical feasibility</li>
+            <li>Cost</li>
+            <li>Infrastructure requirements</li>
+            <li>Long-term national impact</li>
+            <li>Risks</li>
+            <li>Tradeoffs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="checklist">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Before You Submit</div>
+      <h2>Submission Checklist</h2>
+      <p>Check items off as you finish them. This exists to catch gaps before a review board does.</p>
+    </div>
+
+    <div class="check-groups">
+      <div class="check-card" data-group="paper">
+        <h4>Research Paper</h4>
+        <div class="sub">Exhibit A</div>
+        <ul>
+          <li><label><input type="checkbox"><span>5–10 pages in length</span></label></li>
+          <li><label><input type="checkbox"><span>All ten required sections included</span></label></li>
+          <li><label><input type="checkbox"><span>At least one engineering diagram</span></label></li>
+          <li><label><input type="checkbox"><span>At least three credible references</span></label></li>
+          <li><label><input type="checkbox"><span>Tradeoff analysis completed</span></label></li>
+          <li><label><input type="checkbox"><span>Engineering recommendation included</span></label></li>
+          <li><label><input type="checkbox"><span>Professional formatting</span></label></li>
+        </ul>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="check-status">0 / 7 complete</div>
+      </div>
+
+      <div class="check-card" data-group="poster">
+        <h4>Poster</h4>
+        <div class="sub">Exhibit B</div>
+        <ul>
+          <li><label><input type="checkbox"><span>One page maximum</span></label></li>
+          <li><label><input type="checkbox"><span>Visually clear and readable</span></label></li>
+          <li><label><input type="checkbox"><span>Engineering diagram included</span></label></li>
+          <li><label><input type="checkbox"><span>Main challenges identified</span></label></li>
+          <li><label><input type="checkbox"><span>Future recommendation included</span></label></li>
+        </ul>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="check-status">0 / 5 complete</div>
+      </div>
+
+      <div class="check-card" data-group="defense">
+        <h4>Defense Prep</h4>
+        <div class="sub">Exhibit C</div>
+        <ul>
+          <li><label><input type="checkbox"><span>Can explain the technology in 2 minutes</span></label></li>
+          <li><label><input type="checkbox"><span>Can identify the biggest engineering challenge</span></label></li>
+          <li><label><input type="checkbox"><span>Can defend your recommendation</span></label></li>
+          <li><label><input type="checkbox"><span>Can explain one tradeoff in depth</span></label></li>
+          <li><label><input type="checkbox"><span>Can answer questions about every part of your research</span></label></li>
+        </ul>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="check-status">0 / 5 complete</div>
+      </div>
+    </div>
+
+    <div class="overall-status">
+      <span class="stamp oxblood" id="overall-stamp">Case Status: In Progress</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div class="fmark">© Engineers Hub 2026 · <strong>Building Engineers Before Engineering School</strong></div>
+    <div class="fnote">Developed for the Engineers Hub Electrical Engineering Phase. For use within the program — not for redistribution.</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var groups = document.querySelectorAll('.check-card');
+    var overall = document.getElementById('overall-stamp');
+
+    function updateGroup(card){
+      var boxes = card.querySelectorAll('input[type="checkbox"]');
+      var checked = 0;
+      boxes.forEach(function(b){ if(b.checked) checked++; });
+      var pct = boxes.length ? Math.round((checked / boxes.length) * 100) : 0;
+      var fill = card.querySelector('.progress-fill');
+      var status = card.querySelector('.check-status');
+      fill.style.width = pct + '%';
+      status.textContent = checked + ' / ' + boxes.length + ' complete';
+      status.classList.toggle('ready', checked === boxes.length);
+    }
+
+    function updateOverall(){
+      var all = document.querySelectorAll('.check-card input[type="checkbox"]');
+      var checked = 0;
+      all.forEach(function(b){ if(b.checked) checked++; });
+      if(all.length && checked === all.length){
+        overall.textContent = 'Case Status: Ready for Submission';
+        overall.classList.remove('oxblood');
+        overall.classList.add('verdigris');
+      } else {
+        overall.textContent = 'Case Status: In Progress (' + checked + ' / ' + all.length + ')';
+        overall.classList.remove('verdigris');
+        overall.classList.add('oxblood');
+      }
+    }
+
+    groups.forEach(function(card){
+      card.querySelectorAll('input[type="checkbox"]').forEach(function(box){
+        box.addEventListener('change', function(){
+          updateGroup(card);
+          updateOverall();
+        });
+      });
+      updateGroup(card);
+    });
+    updateOverall();
+  })();
+</script>
+
+</body>
+</html>
